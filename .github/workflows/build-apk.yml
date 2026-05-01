@@ -2,9 +2,9 @@ name: Build Release APK
 
 on:
   push:
-    branches: [release]
+    branches: [main, dev, release]
   pull_request:
-    branches: [release]
+    branches: [main, dev, release]
 
 jobs:
   build:
