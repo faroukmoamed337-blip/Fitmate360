@@ -4,8 +4,12 @@ import 'package:provider/provider.dart';
 import '../providers/workout_player_provider.dart';
 
 class WorkoutLauncher {
-  static Future<void> launch(BuildContext context, int userProgramDayId) async {
-    debugPrint('Launch requested for userProgramDayId=$userProgramDayId');
+  static Future<void> launch(
+    BuildContext context, [
+    int? userProgramDayId,
+    int? workoutId,
+  ]) async {
+    debugPrint('Launch requested for userProgramDayId=$userProgramDayId, workoutId=$workoutId');
     final provider = context.read<WorkoutPlayerProvider>();
     
     BuildContext? dialogContext;
@@ -23,14 +27,20 @@ class WorkoutLauncher {
       isDialogShowing = false;
     });
 
-    // First try to restore an active session if one exists
-    final restored = await provider.tryRestoreSession(userProgramDayId);
+    // First try to restore an active session if one exists (only if userProgramDayId is provided)
+    bool restored = false;
+    if (userProgramDayId != null) {
+      restored = await provider.tryRestoreSession(userProgramDayId);
+    }
     debugPrint('Restore result: $restored');
     
     // If no session to restore, start a new one
     if (!restored) {
       debugPrint('Calling startWorkout fallback');
-      await provider.startWorkout(userProgramDayId: userProgramDayId);
+      await provider.startWorkout(
+        userProgramDayId: userProgramDayId,
+        workoutId: workoutId,
+      );
     }
 
     debugPrint('Before dismiss loading');

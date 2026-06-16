@@ -38,7 +38,7 @@ class TodaysWorkoutCard extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
-          height: 204,
+          height: workout.userProgramDayId != null ? 204 : 148,
           decoration: BoxDecoration(
             color: cardBgColor,
             borderRadius: BorderRadius.circular(22),
@@ -174,44 +174,53 @@ class TodaysWorkoutCard extends StatelessWidget {
                           context.tr('Mins'),
                           style: TextStyle(color: subtitleColor, fontSize: 10),
                         ),
+                        if (workout.userProgramDayId == null) ...[
+                          const SizedBox(width: 12),
+                          _ProgressRing(
+                            value: workout.completionPercentage / 100.0,
+                            label: '${workout.completionPercentage}%',
+                            size: 24,
+                            fontSize: 8,
+                          ),
+                        ]
                       ],
                     ),
-                    const Spacer(),
-                    Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            if (workout.userProgramDayId != null) {
-                              WorkoutLauncher.launch(context, workout.userProgramDayId!);
-                            }
-                          },
-                          child: Container(
-                            height: 43,
-                            padding: const EdgeInsets.symmetric(horizontal: 24),
-                            decoration: BoxDecoration(
-                              color: buttonBg,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: buttonBorderColor, width: 1.4),
-                            ),
-                            child: Center(
-                              child: Text(
-                                context.tr('Start'),
-                                style: TextStyle(
-                                  color: buttonTextColor,
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w500,
+                    if (workout.userProgramDayId != null) ...[
+                      const Spacer(),
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              WorkoutLauncher.launch(context, workout.userProgramDayId);
+                            },
+                            child: Container(
+                              height: 43,
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                              decoration: BoxDecoration(
+                                color: buttonBg,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: buttonBorderColor, width: 1.4),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  context.tr('Start'),
+                                  style: TextStyle(
+                                    color: buttonTextColor,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w500,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        _ProgressRing(
-                          value: workout.completionPercentage / 100.0,
-                          label: '${workout.completionPercentage}%',
-                        ),
-                      ],
-                    ),
+                          const SizedBox(width: 10),
+                          _ProgressRing(
+                            value: workout.completionPercentage / 100.0,
+                            label: '${workout.completionPercentage}%',
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -228,8 +237,15 @@ class TodaysWorkoutCard extends StatelessWidget {
 class _ProgressRing extends StatelessWidget {
   final double value;
   final String label;
+  final double size;
+  final double fontSize;
 
-  const _ProgressRing({required this.value, required this.label});
+  const _ProgressRing({
+    required this.value, 
+    required this.label,
+    this.size = 40.0,
+    this.fontSize = 10.0,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -240,14 +256,14 @@ class _ProgressRing extends StatelessWidget {
     final ringTextColor = isDark ? Colors.white : theme.colorScheme.onSurface;
 
     return SizedBox(
-      width: 40,
-      height: 40,
+      width: size,
+      height: size,
       child: Stack(
         fit: StackFit.expand,
         children: [
           CircularProgressIndicator(
             value: value.clamp(0.0, 1.0),
-            strokeWidth: 6,
+            strokeWidth: size > 30 ? 6 : 3,
             backgroundColor: ringBgColor,
             valueColor: AlwaysStoppedAnimation<Color>(ringValueColor),
             strokeCap: StrokeCap.butt,
@@ -257,7 +273,7 @@ class _ProgressRing extends StatelessWidget {
               label,
               style: TextStyle(
                 color: ringTextColor,
-                fontSize: 10,
+                fontSize: fontSize,
                 fontWeight: FontWeight.bold,
               ),
             ),

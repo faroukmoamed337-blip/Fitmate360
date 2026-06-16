@@ -91,7 +91,7 @@ class WorkoutPlayerProvider extends ChangeNotifier {
   // POST /workouts/start.php  { user_program_day_id }
   // → read next_api + next_payload → immediately call play.php
 
-  Future<void> startWorkout({required int userProgramDayId}) async {
+  Future<void> startWorkout({int? userProgramDayId, int? workoutId}) async {
     _status = WorkoutPlayerStatus.loading;
     _errorMessage = null;
     _session = null;
@@ -101,9 +101,10 @@ class WorkoutPlayerProvider extends ChangeNotifier {
 
     debugPrint('\n=== START WORKOUT FLOW ===');
     debugPrint('Calling startWorkout');
-    debugPrint('➡️ start.php request: userProgramDayId=$userProgramDayId');
+    debugPrint('➡️ start.php request: userProgramDayId=$userProgramDayId, workoutId=$workoutId');
     final result = await _repository.startWorkout(
       userProgramDayId: userProgramDayId,
+      workoutId: workoutId,
     );
 
     if (result is Success<WorkoutStartEntity>) {

@@ -8,7 +8,7 @@ import '../../../../core/services/token_service.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/register_form_data.dart';
 import '../../domain/repositories/auth_repository.dart';
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import '../models/user_model.dart';
 
@@ -45,8 +45,10 @@ class AuthRepositoryImpl implements AuthRepository {
       return await _handleAuthResponse(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
       return Failure(_dioToApp(e));
-    } catch (_) {
-      return const Failure(AppException.unknown());
+    } catch (e, st) {
+      debugPrint('Unexpected error in login: $e');
+      debugPrint('Stacktrace: $st');
+      return Failure(AppException.server(message: e.toString()));
     }
   }
 
@@ -256,10 +258,10 @@ class AuthRepositoryImpl implements AuthRepository {
     // to populate the UUID, name, model, and app version.
     return {
       "device_uuid": "device-uuid-placeholder", 
-      "platform": Platform.operatingSystem,
+      "platform": kIsWeb ? "web" : defaultTargetPlatform.name,
       "device_name": "FitMate Device", 
       "device_model": "Generic Smartphone", 
-      "os_version": Platform.operatingSystemVersion,
+      "os_version": "unknown",
       "app_version": "1.0.0", 
       "fcm_token": fcmToken ?? "no-token",
       "biometric_capable": false
@@ -304,10 +306,12 @@ class AuthRepositoryImpl implements AuthRepository {
       ) as String;
 
       // Await token persistence to ensure it's written before any navigation.
-      await _tokenService.saveTokens(
-        accessToken: accessToken,
-        refreshToken: refreshToken,
-      );
+      if (accessToken.isNotEmpty) {
+        await _tokenService.saveTokens(
+          accessToken: accessToken,
+          refreshToken: refreshToken,
+        );
+      }
 
       debugPrint('Saving fullname: ${user.fullName}');
       

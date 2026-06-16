@@ -62,9 +62,12 @@ class WorkoutPlayerRepositoryImpl implements WorkoutPlayerRepository {
 
   @override
   Future<Result<WorkoutStartEntity>> startWorkout({
-    required int userProgramDayId,
+    int? userProgramDayId,
+    int? workoutId,
   }) async {
-    final payload = {'user_program_day_id': userProgramDayId};
+    final payload = <String, dynamic>{};
+    if (userProgramDayId != null) payload['user_program_day_id'] = userProgramDayId;
+    if (workoutId != null) payload['workout_id'] = workoutId;
 
     _log('🚀 POST workouts/start.php — REQUEST', payload.cast());
 

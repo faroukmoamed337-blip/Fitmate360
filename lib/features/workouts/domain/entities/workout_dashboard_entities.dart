@@ -96,6 +96,7 @@ class TodaysWorkoutEntity extends Equatable {
   final String imageUrl;
   final String status;
   final int? userProgramDayId;
+  final int? workoutId;
 
   const TodaysWorkoutEntity({
     required this.userWorkoutId,
@@ -110,6 +111,7 @@ class TodaysWorkoutEntity extends Equatable {
     required this.imageUrl,
     required this.status,
     this.userProgramDayId,
+    this.workoutId,
   });
 
   @override
@@ -126,6 +128,7 @@ class TodaysWorkoutEntity extends Equatable {
         imageUrl,
         status,
         userProgramDayId,
+        workoutId,
       ];
 }
 

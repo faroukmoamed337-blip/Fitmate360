@@ -141,12 +141,14 @@ class _LoginScreenState extends State<LoginScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                         Image.asset(
-  Theme.of(context).brightness == Brightness.dark
-      ? "assets/images/fitmate360.png"
-      : "assets/images/logo_light.png",
-  height: 60,
-),
+                         Flexible(
+                           child: Image.asset(
+                             Theme.of(context).brightness == Brightness.dark
+                                 ? "assets/images/fitmate360.png"
+                                 : "assets/images/logo_light.png",
+                             height: 60,
+                           ),
+                         ),
                           Row(
                             children: [
                               const LanguageToggleButton(),
@@ -210,17 +212,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Row(
-                            children: [
-                              Checkbox(
-                                value: _rememberMe,
-                                onChanged: (v) => setState(() => _rememberMe = v ?? false),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4)),
-                              ),
-                              Text(context.tr('Remember Me'),
-                                  style: AppTextStyles.bodySmall),
-                            ],
+                          Expanded(
+                            child: Row(
+                              children: [
+                                Checkbox(
+                                  value: _rememberMe,
+                                  onChanged: (v) => setState(() => _rememberMe = v ?? false),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(4)),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    context.tr('Remember Me'),
+                                    style: AppTextStyles.bodySmall,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           TextButton.icon(
                             onPressed: () => context.go('/register'),

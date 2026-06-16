@@ -20,7 +20,8 @@ abstract interface class WorkoutPlayerRepository {
   /// Payload: { user_program_day_id }
   /// Returns WorkoutStartEntity carrying next_api + next_payload for play.php.
   Future<Result<WorkoutStartEntity>> startWorkout({
-    required int userProgramDayId,
+    int? userProgramDayId,
+    int? workoutId,
   });
 
   // ── 2. Play ────────────────────────────────────────────────────────────────

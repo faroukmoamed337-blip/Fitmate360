@@ -10,6 +10,17 @@ int _asInt(dynamic v, [int fallback = 0]) {
   return fallback;
 }
 
+int? _asNullableInt(dynamic v) {
+  if (v == null) return null;
+  int? val;
+  if (v is int) val = v;
+  else if (v is double) val = v.toInt();
+  else if (v is String) val = int.tryParse(v);
+  
+  if (val == null || val == 0) return null;
+  return val;
+}
+
 double _asDouble(dynamic v, [double fallback = 0.0]) {
   if (v == null) return fallback;
   if (v is double) return v;
@@ -75,6 +86,8 @@ class CurrentProgramModel extends CurrentProgramEntity {
   });
 
   factory CurrentProgramModel.fromJson(Map<String, dynamic> j) {
+    final dayMap = _asMap(j['current_day']);
+    final dayId = dayMap != null ? (_asNullableInt(dayMap['id']) ?? _asNullableInt(dayMap['user_program_day_id'])) : null;
     return CurrentProgramModel(
       userProgramId: _asInt(j['user_program_id']),
       programId: _asInt(j['program_id']),
@@ -86,12 +99,10 @@ class CurrentProgramModel extends CurrentProgramEntity {
       completedWorkouts: _asInt(j['completed_workouts']),
       totalWorkouts: _asInt(j['total_workouts']),
       imageUrl: j['image_url'] as String? ?? '',
-      currentDayStatus: _asMap(j['current_day'])?['status'] as String? ?? '',
+      currentDayStatus: dayMap?['status'] as String? ?? '',
       durationMinsAvg: _asInt(j['duration_mins_avg']),
       caloriesPerWorkoutAvg: _asInt(j['calories_per_workout_avg']),
-      userProgramDayId: _asInt(_asMap(j['current_day'])?['id']) > 0
-          ? _asInt(_asMap(j['current_day'])?['id'])
-          : _asInt(_asMap(j['current_day'])?['user_program_day_id']),
+      userProgramDayId: dayId,
     );
   }
 }
@@ -110,6 +121,7 @@ class TodaysWorkoutModel extends TodaysWorkoutEntity {
     required super.imageUrl,
     required super.status,
     super.userProgramDayId,
+    super.workoutId,
   });
 
   factory TodaysWorkoutModel.fromJson(Map<String, dynamic> j) {
@@ -125,7 +137,8 @@ class TodaysWorkoutModel extends TodaysWorkoutEntity {
       completionPercentage: _asInt(j['completion_percentage']),
       imageUrl: j['image_url'] as String? ?? '',
       status: j['status'] as String? ?? '',
-      userProgramDayId: _asInt(j['user_program_day_id']),
+      userProgramDayId: _asNullableInt(j['user_program_day_id']),
+      workoutId: _asNullableInt(j['workout_id']),
     );
   }
 }
