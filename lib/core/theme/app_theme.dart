@@ -15,11 +15,53 @@ class AppTheme {
         onSurfaceVariant: AppColorsLight.textSecondary,
         outline: AppColorsLight.border,
         error: AppColorsLight.error,
+        onPrimary: Colors.white,
       ),
-      scaffoldBackgroundColor: AppColorsLight.background,
+      scaffoldBackgroundColor: Colors.transparent,
       fontFamily: 'Inter',
       textTheme: _getTextTheme(AppColorsLight.textPrimary, AppColorsLight.textSecondary),
-      // Other theme components like cardTheme, appBarTheme etc can be added here
+      cardColor: AppColorsLight.surface,
+      cardTheme: CardThemeData(
+        color: AppColorsLight.surface,
+        elevation: 2,
+        shadowColor: Colors.black.withValues(alpha: 0.08),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: IconThemeData(color: AppColorsLight.textPrimary),
+        actionsIconTheme: IconThemeData(color: AppColorsLight.textPrimary),
+        titleTextStyle: TextStyle(
+          color: AppColorsLight.textPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          fontFamily: 'Inter',
+        ),
+      ),
+      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+        backgroundColor: AppColorsLight.surface,
+        selectedItemColor: AppColorsLight.primary,
+        unselectedItemColor: AppColorsLight.textSecondary,
+        elevation: 8,
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColorsLight.surface,
+        elevation: 6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: AppColorsLight.surface,
+        elevation: 6,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+      ),
+      iconTheme: const IconThemeData(color: AppColorsLight.textPrimary),
+      dividerTheme: const DividerThemeData(
+        color: AppColorsLight.border,
+        thickness: 1,
+      ),
     );
   }
 
@@ -34,10 +76,34 @@ class AppTheme {
         onSurfaceVariant: AppColorsDark.textSecondary,
         outline: AppColorsDark.border,
         error: AppColorsDark.error,
+        onPrimary: Colors.white,
       ),
-      scaffoldBackgroundColor: AppColorsDark.background,
+      scaffoldBackgroundColor: Colors.transparent,
       fontFamily: 'Inter',
       textTheme: _getTextTheme(AppColorsDark.textPrimary, AppColorsDark.textSecondary),
+      cardColor: AppColorsDark.surface,
+      cardTheme: CardThemeData(
+        color: AppColorsDark.surface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: IconThemeData(color: AppColorsDark.textPrimary),
+        actionsIconTheme: IconThemeData(color: AppColorsDark.textPrimary),
+        titleTextStyle: TextStyle(
+          color: AppColorsDark.textPrimary,
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+          fontFamily: 'Inter',
+        ),
+      ),
+      iconTheme: const IconThemeData(color: AppColorsDark.textPrimary),
+      dividerTheme: const DividerThemeData(
+        color: AppColorsDark.border,
+        thickness: 1,
+      ),
     );
   }
 

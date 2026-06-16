@@ -34,6 +34,45 @@ class TokenService {
     await Future.wait([
       _storage.delete(key: AppConstants.accessTokenKey),
       _storage.delete(key: AppConstants.refreshTokenKey),
+      clearUserData(),
+    ]);
+  }
+
+  // ── User Data ─────────────────────────────────────────────────────────────────
+  Future<void> saveUserData({
+    required String fullname,
+    required String email,
+    String? phone,
+    String? phoneCountryCode,
+  }) async {
+    await Future.wait([
+      _storage.write(key: AppConstants.userFullnameKey, value: fullname),
+      _storage.write(key: AppConstants.userEmailKey, value: email),
+      if (phone != null) _storage.write(key: AppConstants.userPhoneKey, value: phone),
+      if (phoneCountryCode != null) _storage.write(key: AppConstants.userPhoneCountryCodeKey, value: phoneCountryCode),
+    ]);
+  }
+
+  Future<Map<String, String?>> getUserData() async {
+    final fullname = await _storage.read(key: AppConstants.userFullnameKey);
+    final email = await _storage.read(key: AppConstants.userEmailKey);
+    final phone = await _storage.read(key: AppConstants.userPhoneKey);
+    final phoneCountryCode = await _storage.read(key: AppConstants.userPhoneCountryCodeKey);
+    
+    return {
+      'fullname': fullname,
+      'email': email,
+      'phone': phone,
+      'phone_country_code': phoneCountryCode,
+    };
+  }
+
+  Future<void> clearUserData() async {
+    await Future.wait([
+      _storage.delete(key: AppConstants.userFullnameKey),
+      _storage.delete(key: AppConstants.userEmailKey),
+      _storage.delete(key: AppConstants.userPhoneKey),
+      _storage.delete(key: AppConstants.userPhoneCountryCodeKey),
     ]);
   }
 
@@ -49,10 +88,26 @@ class TokenService {
         data: {'refresh_token': refresh},
       );
 
-      final newAccess = response.data['access_token'] as String?;
-      final newRefresh = response.data['refresh_token'] as String?;
+      final data = response.data as Map<String, dynamic>;
+      final innerData = data['data'] as Map<String, dynamic>?;
+      final authData = innerData?['auth'] as Map<String, dynamic>?;
 
-      if (newAccess != null && newRefresh != null) {
+      final newAccess = (
+        data['access_token'] ??
+        data['token'] ??
+        innerData?['access_token'] ??
+        innerData?['token'] ??
+        authData?['access_token']
+      ) as String?;
+
+      final newRefresh = (
+        data['refresh_token'] ??
+        innerData?['refresh_token'] ??
+        authData?['refresh_token']
+      ) as String?;
+
+      if (newAccess != null && newAccess.isNotEmpty &&
+          newRefresh != null && newRefresh.isNotEmpty) {
         await saveTokens(accessToken: newAccess, refreshToken: newRefresh);
         return true;
       }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Section header with optional 'View All' action.
 class SectionHeader extends StatelessWidget {
@@ -20,12 +21,12 @@ class SectionHeader extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(title, style: AppTextStyles.bodySmall),
+        Text(context.tr(title), style: AppTextStyles.bodySmall),
         if (actionLabel != null)
           TextButton(
             onPressed: onAction,
             child: Text(
-              actionLabel!,
+              context.tr(actionLabel!),
               style: AppTextStyles.bodyLarge
                   .copyWith(color: AppColors.primary),
             ),

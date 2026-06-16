@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -6,6 +7,7 @@ import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/theme/theme_provider.dart';
 import '../../../../core/localization/locale_provider.dart';
 import '../../../../shared/widgets/primary_button.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// User profile page — shows info, theme toggle, language toggle, logout.
 class ProfilePage extends StatelessWidget {
@@ -17,10 +19,12 @@ class ProfilePage extends StatelessWidget {
     final themeProvider = context.watch<ThemeProvider>();
     final localeProvider = context.watch<LocaleProvider>();
     final user = auth.user;
+    
+    debugPrint('Displaying fullname: ${user?.fullName}');
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(context.tr('profile')),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_outlined),
@@ -40,14 +44,17 @@ class ProfilePage extends StatelessWidget {
                     radius: 52,
                     backgroundColor: AppColors.primary.withOpacity(0.15),
                     child: Text(
-                      user?.firstName.substring(0, 1).toUpperCase() ?? 'U',
-                      style: AppTextStyles.bodyLarge
-                          .copyWith(color: AppColors.primary),
+                      (user?.firstName?.isNotEmpty ?? false)
+                          ? user!.firstName[0].toUpperCase()
+                          : 'U',
+                      style: AppTextStyles.bodyLarge.copyWith(
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
-                  Positioned(
+                  PositionedDirectional(
                     bottom: 0,
-                    right: 4,
+                    end: 4,
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: const BoxDecoration(
@@ -62,10 +69,8 @@ class ProfilePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            Text(user?.fullName ?? 'User',
-                style: AppTextStyles.bodyLarge),
-            Text(user?.email ?? '',
-                style: AppTextStyles.bodyMedium),
+            Text(user?.fullName ?? context.tr('User'), style: AppTextStyles.bodyLarge),
+            Text(user?.email ?? '', style: AppTextStyles.bodyMedium),
             const SizedBox(height: 28),
 
             // ── Info Cards ────────────────────────────────────────────────────
@@ -74,17 +79,21 @@ class ProfilePage extends StatelessWidget {
                 _InfoTile(
                   icon: Icons.person_outline,
                   label: 'Name',
-                  value: user?.fullName ?? '-',
+                  value: (user?.fullName?.isNotEmpty ?? false) ? user!.fullName : '-',
                 ),
                 _InfoTile(
                   icon: Icons.email_outlined,
-                  label: 'Email',
-                  value: user?.email ?? '-',
+                  label: 'email',
+                  value: (user?.email?.isNotEmpty ?? false) ? user!.email : '-',
                 ),
                 _InfoTile(
                   icon: Icons.phone_outlined,
                   label: 'Phone',
-                  value: user?.phone ?? 'Not set',
+                  value: (user?.phone?.isNotEmpty ?? false) 
+                      ? ((user?.phoneCountryCode?.isNotEmpty ?? false) 
+                          ? '${user!.phoneCountryCode!} ${user.phone!}' 
+                          : user!.phone!)
+                      : '-',
                 ),
               ],
             ),
@@ -96,7 +105,7 @@ class ProfilePage extends StatelessWidget {
                 // Dark Mode Toggle
                 ListTile(
                   leading: const Icon(Icons.dark_mode_outlined),
-                  title: const Text('Dark Mode'),
+                  title: Text(context.tr('darkMode')),
                   trailing: Switch.adaptive(
                     value: themeProvider.isDarkMode,
                     activeColor: AppColors.primary,
@@ -108,7 +117,7 @@ class ProfilePage extends StatelessWidget {
                 // Language Toggle
                 ListTile(
                   leading: const Icon(Icons.language_outlined),
-                  title: const Text('Language'),
+                  title: Text(context.tr('language')),
                   trailing: GestureDetector(
                     onTap: () => localeProvider.toggleLocale(),
                     child: Container(
@@ -119,38 +128,43 @@ class ProfilePage extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
-                        localeProvider.isArabic ? '🇦🇪 العربية' : '🇺🇸 English',
+                        localeProvider.isArabic
+                            ? '🇦🇪 العربية'
+                            : '🇺🇸 English',
                         style: AppTextStyles.bodyLarge
                             .copyWith(color: AppColors.primary),
                       ),
                     ),
                   ),
                 ),
-                const Divider(height: 1),
+                // const Divider(height: 1),
 
                 // Notifications
-                ListTile(
-                  leading: const Icon(Icons.notifications_outlined),
-                  title: const Text('Notifications'),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                  onTap: () {},
-                ),
+                // ListTile(
+                //   // leading: const Icon(Icons.notifications_outlined),
+                //   // title: Text(context.tr('notifications')),
+                //   trailing: const Icon(Icons.chevron_right_rounded),
+                //   onTap: () {},
+                // ),
               ],
             ),
             const SizedBox(height: 24),
 
             // ── Logout Button ─────────────────────────────────────────────────
             PrimaryButton(
-              label: 'Logout',
+              label: context.tr('logout'),
               isOutlined: true,
               icon: Icons.logout_rounded,
               onPressed: () async {
                 await auth.logout();
+
+                if (context.mounted) {
+                  context.go('/login');
+                }
               },
             ),
             const SizedBox(height: 8),
-            Text('FitMate360 v1.0.0',
-                style: AppTextStyles.bodyLarge),
+            Text('FitMate360 v1.0.0', style: AppTextStyles.bodyLarge),
           ],
         ),
       ),
@@ -198,9 +212,9 @@ class _InfoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListTile(
       leading: Icon(icon, color: AppColors.primary),
-      title: Text(label,
+      title: Text(context.tr(label),
           style: AppTextStyles.bodySmall
-              .copyWith(color: AppColors.background)),
+              .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
       subtitle: Text(value, style: AppTextStyles.bodyMedium),
     );
   }

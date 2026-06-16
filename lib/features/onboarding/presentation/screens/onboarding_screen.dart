@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../shared/widgets/custom_button.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../shared/widgets/language_toggle_button.dart';
 import '../widgets/onboarding_page_item.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -18,17 +20,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final List<Map<String, String>> _pages = [
     {
-      'title': 'Your AI Personal Trainer',
+      'title': '',
       'description': 'Personalized workout plans tailored to your goals.',
     },
     {
       'title': 'Track Your Progress',
       'description': 'Keep track of your exercises, sets, and reps with ease.',
     },
-    {
-      'title': 'Healthy Lifestyle',
-      'description': 'Get health tips and nutritional advice to stay fit.',
-    },
+   
   ];
 
   @override
@@ -42,13 +41,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             itemCount: _pages.length,
             itemBuilder: (context, index) {
               return OnboardingPageItem(
-                title: _pages[index]['title']!,
-                description: _pages[index]['description']!,
+                title: _pages[index]['title']!.isEmpty
+                    ? ''
+                    : context.tr(_pages[index]['title']!),
+                description: context.tr(_pages[index]['description']!),
                 isFirstPage: index == 0,
               );
             },
           ),
-          
+
+          // Top Right Language Toggle
+          const Positioned(
+            top: 60,
+            right: 20,
+            child: LanguageToggleButton(),
+          ),
+
           // Bottom Overlay
           Positioned(
             bottom: 40,
@@ -59,26 +67,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 // Logo Placeholder
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 12,
-                          height: 12,
-                          color: Colors.red,
-                          margin: const EdgeInsets.only(bottom: 2),
-                        ),
-                        const SizedBox(width: 4),
-                        const Text('fit', style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold, height: 0.8)),
-                      ],
-                    ),
-                    const Text('mate', style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold, height: 0.8)),
-                    const Text('360', style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: AppColors.primary, height: 0.8)),
-                  ],
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: Theme.of(context).brightness == Brightness.light
+                      ? BoxDecoration(
+                          color: const Color(0xFF00111D),
+                          borderRadius: BorderRadius.circular(8),
+                        )
+                      : null,
+                  child: Image.asset(
+                    "assets/images/fitmate360.png",
+                    width: MediaQuery.of(context).size.width * 0.28,
+                  ),
                 ),
-                
+
                 // Indicators and Next
                 Column(
                   children: [
@@ -91,14 +93,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           height: 8,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: _currentPage == index ? Colors.white : Colors.white.withOpacity(0.3),
+                            color: _currentPage == index
+                                ? Theme.of(context).colorScheme.primary
+                                : Theme.of(context).colorScheme.onSurfaceVariant.withOpacity(0.3),
                           ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 24),
                     CustomButton(
-                      text: 'Next',
+                      text: context.tr('Next'),
                       width: 120,
                       onPressed: () {
                         if (_currentPage < _pages.length - 1) {

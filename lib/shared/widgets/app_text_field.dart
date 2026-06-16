@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/localization/app_localizations.dart';
 
 /// Reusable branded text input with prefix/suffix icon support.
 class AppTextField extends StatelessWidget {
@@ -43,16 +44,16 @@ class AppTextField extends StatelessWidget {
       validator: validator,
       onChanged: onChanged,
       decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
+        labelText: context.tr(label),
+        hintText: context.tr(hint),
         prefixIcon: prefixIcon != null
-            ? Icon(prefixIcon, color: AppColors.textSecondary, size: 20)
+            ? Icon(prefixIcon, color: Theme.of(context).colorScheme.onSurfaceVariant, size: 20)
             : null,
         suffixIcon: suffixIcon != null
             ? GestureDetector(
                 onTap: onSuffixTap,
                 child: Icon(suffixIcon,
-                    color: AppColors.textSecondary, size: 20),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant, size: 20),
               )
             : null,
       ),

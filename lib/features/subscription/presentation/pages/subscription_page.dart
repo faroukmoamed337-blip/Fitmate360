@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 /// Subscription/Plans page — showcases available plans with toggle
 /// between monthly and annual billing.
@@ -59,7 +60,7 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Choose Your Plan')),
+      appBar: AppBar(title: Text(context.tr('Choose Your Plan'))),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -76,12 +77,12 @@ class _SubscriptionPageState extends State<SubscriptionPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _ToggleButton(
-                    label: 'Monthly',
+                    label: context.tr('monthly'),
                     isSelected: !_isAnnual,
                     onTap: () => setState(() => _isAnnual = false),
                   ),
                   _ToggleButton(
-                    label: 'Annual  🔥 Save up to 35%',
+                    label: context.tr('Annual  🔥 Save up to 35%'),
                     isSelected: _isAnnual,
                     onTap: () => setState(() => _isAnnual = true),
                   ),
@@ -169,7 +170,7 @@ class _PlanCard extends StatelessWidget {
   const _PlanCard({required this.plan, required this.isAnnual});
 
   double get _price => isAnnual ? plan.annual : plan.monthly;
-  String get _period => isAnnual ? '/year' : '/month';
+  String _period(BuildContext context) => isAnnual ? context.tr('/year') : context.tr('/month');
 
   @override
   Widget build(BuildContext context) {
@@ -187,8 +188,8 @@ class _PlanCard extends StatelessWidget {
             gradient: plan.isPopular
                 ? LinearGradient(
                     colors: [plan.color.withOpacity(0.08), Colors.transparent],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
                   )
                 : null,
           ),
@@ -198,7 +199,7 @@ class _PlanCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(plan.name,
+                  Text(context.tr(plan.name),
                       style: AppTextStyles.bodyLarge
                           .copyWith(color: plan.color)),
                   RichText(
@@ -210,7 +211,7 @@ class _PlanCard extends StatelessWidget {
                               .copyWith(color: plan.color),
                         ),
                         TextSpan(
-                          text: _period,
+                          text: _period(context),
                           style: AppTextStyles.bodySmall,
                         ),
                       ],
@@ -228,7 +229,7 @@ class _PlanCard extends StatelessWidget {
                           color: plan.color, size: 18),
                       const SizedBox(width: 8),
                       Expanded(
-                          child: Text(f, style: AppTextStyles.bodyMedium)),
+                          child: Text(context.tr(f), style: AppTextStyles.bodyMedium)),
                     ],
                   ),
                 ),
@@ -239,22 +240,22 @@ class _PlanCard extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: plan.color,
                 ),
-                child: const Text('Get Started'),
+                child: Text(context.tr('Get Started')),
               ),
             ],
           ),
         ),
         if (plan.isPopular)
-          Positioned(
+          PositionedDirectional(
             top: 16,
-            right: 72,
+            end: 72,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
               decoration: BoxDecoration(
                 color: plan.color,
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Text('POPULAR',
+              child: Text(context.tr('POPULAR'),
                   style: AppTextStyles.bodyLarge
                       .copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
             ),

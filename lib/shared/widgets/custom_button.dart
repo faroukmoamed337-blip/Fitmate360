@@ -21,7 +21,7 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    
+
     return SizedBox(
       width: width ?? double.infinity,
       height: 56,
@@ -30,6 +30,9 @@ class CustomButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: color ?? colorScheme.primary,
           foregroundColor: colorScheme.onPrimary,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
         ),
         child: isLoading
             ? SizedBox(
@@ -40,7 +43,10 @@ class CustomButton extends StatelessWidget {
                   strokeWidth: 2,
                 ),
               )
-            : Text(text),
+            : Text(
+                text,
+                style: TextStyle(color: Color(0xffffffff)),
+              ),
       ),
     );
   }

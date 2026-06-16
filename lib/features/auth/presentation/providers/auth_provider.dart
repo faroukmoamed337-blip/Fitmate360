@@ -1,103 +1,129 @@
 import 'package:flutter/foundation.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/usecases/auth_usecases.dart';
 import '../../../../core/errors/result.dart';
+import '../../../../core/errors/app_exception.dart';
 
 enum AuthStatus { initial, loading, authenticated, unauthenticated, error }
 
-/// Auth state managed via ChangeNotifier.
 /// Drives GoRouter redirect and all auth-gated UI.
+///
+/// Thin wrapper around use-cases — no business logic lives here.
 class AuthProvider extends ChangeNotifier {
   final AuthRepository _repository;
 
-  AuthProvider(this._repository);
+  // Use-cases
+  late final LoginUseCase _loginUC;
+  late final LogoutUseCase _logoutUC;
+  late final SocialLoginGoogleUseCase _googleUC;
+  late final SocialLoginFacebookUseCase _facebookUC;
+  late final SocialLoginXUseCase _xUC;
 
-  // ── State ──────────────────────────────────────────────────────────────────────
+  AuthProvider(this._repository) {
+    _loginUC    = LoginUseCase(_repository);
+    _logoutUC   = LogoutUseCase(_repository);
+    _googleUC   = SocialLoginGoogleUseCase(_repository);
+    _facebookUC = SocialLoginFacebookUseCase(_repository);
+    _xUC        = SocialLoginXUseCase(_repository);
+  }
+
+  // ── State ──────────────────────────────────────────────────────────────────
   AuthStatus _status = AuthStatus.initial;
   UserEntity? _user;
   String? _errorMessage;
 
-  AuthStatus get status => _status;
-  UserEntity? get user => _user;
-  String? get errorMessage => _errorMessage;
-  bool get isAuthenticated => _status == AuthStatus.authenticated;
-  bool get isLoading => _status == AuthStatus.loading;
+  AuthStatus get status       => _status;
+  UserEntity? get user        => _user;
+  String? get errorMessage    => _errorMessage;
+  bool get isAuthenticated    => _status == AuthStatus.authenticated;
+  bool get isLoading          => _status == AuthStatus.loading;
 
-  // ── Init ───────────────────────────────────────────────────────────────────────
+  // ── Session Check ─────────────────────────────────────────────────────────
   Future<void> checkAuth() async {
     _setStatus(AuthStatus.loading);
     final loggedIn = await _repository.isAuthenticated();
     if (loggedIn) {
+      // Treat as authenticated immediately to avoid random logouts on network errors.
+      
+      // Load local profile for immediate display
+      final localUser = await _repository.getLocalProfile();
+      if (localUser != null) {
+        _user = localUser;
+        debugPrint('Loaded local user data successfully: fullname=${_user?.fullName}, email=${_user?.email}, phone=${_user?.phone}');
+      }
+      
+      _setStatus(AuthStatus.authenticated);
+
       final result = await _repository.getProfile();
       result.when(
         success: (user) {
           _user = user;
-          _setStatus(AuthStatus.authenticated);
+          debugPrint('Updated user data from API successfully.');
+          notifyListeners();
         },
-        failure: (_) => _setStatus(AuthStatus.unauthenticated),
+        failure: (e) {
+          // Only force logout if the server explicitly rejected the token (401).
+          // If it's a 404, network error, etc., keep them logged in.
+          if (e is AppException && e.statusCode == 401) {
+            _setStatus(AuthStatus.unauthenticated);
+            _repository.logout();
+          }
+        },
       );
     } else {
       _setStatus(AuthStatus.unauthenticated);
     }
   }
 
-  // ── Login ──────────────────────────────────────────────────────────────────────
+  // ── Email / Password Login ─────────────────────────────────────────────────
   Future<bool> login({required String email, required String password}) async {
     _setLoading();
-    final result = await _repository.login(email: email, password: password);
-    return result.when(
-      success: (user) {
-        _user = user;
-        _setStatus(AuthStatus.authenticated);
-        return true;
-      },
-      failure: (e) {
-        _setError(e.toString());
-        return false;
-      },
-    );
+    final result = await _loginUC(email: email, password: password);
+    return _handleUserResult(result);
   }
 
-  // ── Register ───────────────────────────────────────────────────────────────────
-  Future<bool> register({
-    required String firstName,
-    required String lastName,
-    required String email,
-    required String password,
+  // ── Social Login ───────────────────────────────────────────────────────────
+  Future<bool> loginWithGoogle({required String idToken}) async {
+    _setLoading();
+    final result = await _googleUC(idToken: idToken);
+    return _handleUserResult(result);
+  }
+
+  Future<bool> loginWithFacebook({required String accessToken}) async {
+    _setLoading();
+    final result = await _facebookUC(accessToken: accessToken);
+    return _handleUserResult(result);
+  }
+
+  Future<bool> loginWithX({
+    required String authorizationCode,
+    required String codeVerifier,
+    String redirectUri = 'fitmate360://auth/x/callback',
   }) async {
     _setLoading();
-    final result = await _repository.register(
-      firstName: firstName,
-      lastName: lastName,
-      email: email,
-      password: password,
+    final result = await _xUC(
+      authorizationCode: authorizationCode,
+      codeVerifier: codeVerifier,
+      redirectUri: redirectUri,
     );
-    return result.when(
-      success: (user) {
-        _user = user;
-        _setStatus(AuthStatus.authenticated);
-        return true;
-      },
-      failure: (e) {
-        _setError(e.toString());
-        return false;
-      },
-    );
+    return _handleUserResult(result);
   }
 
-  // ── OTP ────────────────────────────────────────────────────────────────────────
+  // ── Logout ─────────────────────────────────────────────────────────────────
+  Future<void> logout() async {
+    await _logoutUC();
+    _user = null;
+    _setStatus(AuthStatus.unauthenticated);
+  }
+
+  // ── OTP helpers (delegated to repository) ──────────────────────────────────
   Future<bool> sendOtp(String email) async {
     _setLoading();
     final result = await _repository.sendOtp(email);
     return result.when(
-      success: (_) {
-        _setStatus(AuthStatus.unauthenticated);
-        return true;
-      },
-      failure: (e) {
-        _setError(e.toString());
-        return false;
-      },
+      success: (_) { _setStatus(AuthStatus.unauthenticated); return true; },
+      failure: (e) { _setError(e.toString()); return false; },
     );
   }
 
@@ -105,30 +131,59 @@ class AuthProvider extends ChangeNotifier {
     _setLoading();
     final result = await _repository.verifyOtp(email: email, otp: otp);
     return result.when(
-      success: (verified) {
-        _setStatus(AuthStatus.unauthenticated);
-        return verified;
-      },
-      failure: (e) {
-        _setError(e.toString());
-        return false;
-      },
+      success: (verified) { _setStatus(AuthStatus.unauthenticated); return verified; },
+      failure: (e) { _setError(e.toString()); return false; },
     );
   }
 
-  // ── Logout ─────────────────────────────────────────────────────────────────────
-  Future<void> logout() async {
-    await _repository.logout();
-    _user = null;
-    _setStatus(AuthStatus.unauthenticated);
-  }
-
+  // ── Utilities ──────────────────────────────────────────────────────────────
   void clearError() {
     _errorMessage = null;
     notifyListeners();
   }
 
-  // ── Private Helpers ────────────────────────────────────────────────────────────
+  // ── Private ────────────────────────────────────────────────────────────────
+  bool _handleUserResult(Result<UserEntity> result) => result.when(
+        success: (user) {
+          _user = user;
+          _setStatus(AuthStatus.authenticated);
+          return true;
+        },
+       failure: (e) {
+  _setError(_extractErrorMessage(e));
+  return false;
+},
+
+      );
+      String _extractErrorMessage(dynamic e) {
+  try {
+    // لو جاي من DioException
+    if (e is Exception && e.toString().contains('DioException')) {
+      final response = (e as dynamic).response;
+      final data = response?.data;
+
+      if (data != null) {
+        if (data['message'] != null) {
+          return data['message'];
+        }
+
+        if (data['errors'] != null) {
+          final errors = data['errors'] as Map;
+          return errors.values.first.first.toString();
+        }
+      }
+    }
+
+    if (e is AppException) {
+      return e.message;
+    }
+
+    return "Something went wrong";
+  } catch (_) {
+    return "Something went wrong";
+  }
+}
+
   void _setLoading() {
     _errorMessage = null;
     _status = AuthStatus.loading;

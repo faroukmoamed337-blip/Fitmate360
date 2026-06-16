@@ -16,69 +16,86 @@ class OnboardingPageItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        if (isFirstPage) ...[
-          const SizedBox(height: 60),
-          Text(
-            title.toUpperCase(),
-            textAlign: TextAlign.center,
-            style: AppTextStyles.h2.copyWith(letterSpacing: 1.5),
+    return SafeArea(
+      child: Column(
+        children: [
+          if (isFirstPage) ...[
+            const SizedBox(height: 60),
+            Text(
+              title.toUpperCase(),
+              textAlign: TextAlign.center,
+              style: AppTextStyles.h2.copyWith(letterSpacing: 1.5),
+            ),
+            const SizedBox(height: 40),
+          ],
+         Expanded(
+        child: Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withOpacity(0.2),
+            blurRadius: 30,
+            spreadRadius: 5,
           ),
-          const SizedBox(height: 40),
         ],
-        Expanded(
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primary.withOpacity(0.2),
-                  AppColors.surface,
-                ],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withOpacity(0.1),
-                  blurRadius: 20,
-                  spreadRadius: 2,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            /// 🔥 الصورة
+            Image.asset(
+              isFirstPage
+                  ? 'assets/images/Rectangle 386.png'
+                  : 'assets/images/physical-activity-stats-around-person.png',
+              fit: BoxFit.fill,
+            ),
+      
+            /// 🔥 Gradient Overlay (عشان النص يبان)
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withOpacity(0.7),
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
                 ),
-              ],
-            ),
-            child: Center(
-              child: Icon(
-                isFirstPage ? Icons.fitness_center : Icons.directions_run,
-                size: 100,
-                color: AppColors.primary,
               ),
             ),
-          ),
+          ],
         ),
-        if (!isFirstPage) ...[
-          const SizedBox(height: 40),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40),
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.h2,
+      ),
+        ),
+      ),
+          if (!isFirstPage) ...[
+            const SizedBox(height: 40),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.h2,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 40),
-            child: Text(
-              description,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
+            const SizedBox(height: 16),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: Text(
+                description,
+                textAlign: TextAlign.center,
+                style: AppTextStyles.bodyMedium
+                    .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+              ),
             ),
-          ),
+          ],
+          const SizedBox(height: 140), // Space for bottom logo/next
         ],
-        const SizedBox(height: 140), // Space for bottom logo/next
-      ],
+      ),
     );
   }
 }

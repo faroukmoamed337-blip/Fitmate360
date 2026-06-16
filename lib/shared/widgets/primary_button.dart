@@ -39,7 +39,7 @@ class PrimaryButton extends StatelessWidget {
                 Icon(icon, size: 18),
                 const SizedBox(width: 8),
               ],
-              Text(label, style: AppTextStyles.h1),
+              Text(label, style: AppTextStyles.h1.copyWith(color: Colors.white)),
             ],
           );
 

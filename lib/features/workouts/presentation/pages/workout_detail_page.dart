@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../providers/workouts_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 class WorkoutDetailPage extends StatefulWidget {
   final String id;
@@ -79,32 +80,32 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
                   children: [
                     _InfoChip(
                       icon: Icons.timer_outlined,
-                      label: '${workout.durationMinutes} min',
+                      label: '${workout.durationMinutes} ${context.tr('min')}',
                     ),
                     _InfoChip(
                       icon: Icons.local_fire_department_outlined,
-                      label: '${workout.estimatedCalories} cal',
+                      label: '${workout.estimatedCalories} ${context.tr('kcal')}',
                     ),
                     _InfoChip(
                       icon: Icons.signal_cellular_alt_rounded,
-                      label: workout.difficulty,
+                      label: context.tr(workout.difficulty),
                     ),
                     _InfoChip(
                       icon: Icons.category_outlined,
-                      label: workout.category,
+                      label: context.tr(workout.category),
                     ),
                   ],
                 ),
                 const SizedBox(height: 24),
 
                 // ── Description ───────────────────────────────────────────────
-                Text('About', style: AppTextStyles.bodySmall),
+                Text(context.tr('About'), style: AppTextStyles.bodySmall),
                 const SizedBox(height: 8),
                 Text(workout.description, style: AppTextStyles.bodyMedium),
                 const SizedBox(height: 24),
 
                 // ── Exercises ─────────────────────────────────────────────────
-                Text('Exercises (${workout.exercises.length})',
+                Text('${context.tr('exercises')} (${workout.exercises.length})',
                     style: AppTextStyles.bodySmall),
                 const SizedBox(height: 12),
                 ...workout.exercises.asMap().entries.map(
@@ -119,7 +120,7 @@ class _WorkoutDetailPageState extends State<WorkoutDetailPage> {
                 ElevatedButton.icon(
                   onPressed: () {},
                   icon: const Icon(Icons.play_arrow_rounded),
-                  label: const Text('Start Workout'),
+                  label: Text(context.tr('Start Workout')),
                 ),
               ]),
             ),

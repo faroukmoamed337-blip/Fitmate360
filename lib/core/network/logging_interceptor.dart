@@ -36,7 +36,8 @@ class LoggingInterceptor extends Interceptor {
   void onError(DioException err, ErrorInterceptorHandler handler) {
     _log.e(
       '✗ ${err.requestOptions.method} ${err.requestOptions.uri}\n'
-      'Error: ${err.message}',
+      'Error: ${err.message}\n'
+      'Response: ${err.response?.data}',
       error: err,
     );
     handler.next(err);

@@ -15,6 +15,13 @@ class LocaleProvider extends ChangeNotifier {
 
   bool get isArabic => _locale.languageCode == 'ar';
 
+  /// BCP-47 tag used as the `Accept-Language` header value.
+  /// Produces strings such as `ar-KW`, `en-US`, `ar`, `en`.
+  String get acceptLanguage {
+    final tag = _locale.toLanguageTag(); // e.g. "en" or "en-US"
+    return tag;
+  }
+
   /// Load persisted locale on startup.
   Future<void> loadLocale() async {
     final prefs = await SharedPreferences.getInstance();
