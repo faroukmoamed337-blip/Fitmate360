@@ -4,7 +4,8 @@ import 'app_colors_dark.dart';
 import 'app_text_styles.dart';
 
 class AppTheme {
-  static ThemeData get lightTheme {
+  static ThemeData lightTheme({bool isArabic = false}) {
+    final fontFamily = isArabic ? 'Tajawal' : 'Inter';
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
@@ -18,8 +19,8 @@ class AppTheme {
         onPrimary: Colors.white,
       ),
       scaffoldBackgroundColor: Colors.transparent,
-      fontFamily: 'Inter',
-      textTheme: _getTextTheme(AppColorsLight.textPrimary, AppColorsLight.textSecondary),
+      fontFamily: fontFamily,
+      textTheme: _getTextTheme(AppColorsLight.textPrimary, AppColorsLight.textSecondary, fontFamily),
       cardColor: AppColorsLight.surface,
       cardTheme: CardThemeData(
         color: AppColorsLight.surface,
@@ -27,16 +28,16 @@ class AppTheme {
         shadowColor: Colors.black.withValues(alpha: 0.08),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: IconThemeData(color: AppColorsLight.textPrimary),
-        actionsIconTheme: IconThemeData(color: AppColorsLight.textPrimary),
+        iconTheme: const IconThemeData(color: AppColorsLight.textPrimary),
+        actionsIconTheme: const IconThemeData(color: AppColorsLight.textPrimary),
         titleTextStyle: TextStyle(
           color: AppColorsLight.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.bold,
-          fontFamily: 'Inter',
+          fontFamily: fontFamily,
         ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
@@ -65,7 +66,8 @@ class AppTheme {
     );
   }
 
-  static ThemeData get darkTheme {
+  static ThemeData darkTheme({bool isArabic = false}) {
+    final fontFamily = isArabic ? 'Tajawal' : 'Inter';
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
@@ -79,24 +81,24 @@ class AppTheme {
         onPrimary: Colors.white,
       ),
       scaffoldBackgroundColor: Colors.transparent,
-      fontFamily: 'Inter',
-      textTheme: _getTextTheme(AppColorsDark.textPrimary, AppColorsDark.textSecondary),
+      fontFamily: fontFamily,
+      textTheme: _getTextTheme(AppColorsDark.textPrimary, AppColorsDark.textSecondary, fontFamily),
       cardColor: AppColorsDark.surface,
       cardTheme: CardThemeData(
         color: AppColorsDark.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: IconThemeData(color: AppColorsDark.textPrimary),
-        actionsIconTheme: IconThemeData(color: AppColorsDark.textPrimary),
+        iconTheme: const IconThemeData(color: AppColorsDark.textPrimary),
+        actionsIconTheme: const IconThemeData(color: AppColorsDark.textPrimary),
         titleTextStyle: TextStyle(
           color: AppColorsDark.textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.bold,
-          fontFamily: 'Inter',
+          fontFamily: fontFamily,
         ),
       ),
       iconTheme: const IconThemeData(color: AppColorsDark.textPrimary),
@@ -107,14 +109,14 @@ class AppTheme {
     );
   }
 
-  static TextTheme _getTextTheme(Color primaryText, Color secondaryText) {
+  static TextTheme _getTextTheme(Color primaryText, Color secondaryText, String fontFamily) {
     return TextTheme(
-      headlineLarge: AppTextStyles.h1.copyWith(color: primaryText),
-      headlineMedium: AppTextStyles.h2.copyWith(color: primaryText),
-      titleLarge: AppTextStyles.h3.copyWith(color: primaryText),
-      bodyLarge: AppTextStyles.bodyLarge.copyWith(color: primaryText),
-      bodyMedium: AppTextStyles.bodyMedium.copyWith(color: primaryText),
-      bodySmall: AppTextStyles.bodySmall.copyWith(color: secondaryText),
+      headlineLarge: AppTextStyles.h1.copyWith(color: primaryText, fontFamily: fontFamily),
+      headlineMedium: AppTextStyles.h2.copyWith(color: primaryText, fontFamily: fontFamily),
+      titleLarge: AppTextStyles.h3.copyWith(color: primaryText, fontFamily: fontFamily),
+      bodyLarge: AppTextStyles.bodyLarge.copyWith(color: primaryText, fontFamily: fontFamily),
+      bodyMedium: AppTextStyles.bodyMedium.copyWith(color: primaryText, fontFamily: fontFamily),
+      bodySmall: AppTextStyles.bodySmall.copyWith(color: secondaryText, fontFamily: fontFamily),
     );
   }
 }

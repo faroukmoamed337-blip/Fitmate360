@@ -76,6 +76,13 @@ flutter:
           weight: 600
         - asset: assets/fonts/Exo-Bold.ttf
           weight: 700
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/tajawal/Tajawal-Regular.ttf
+        - asset: assets/fonts/tajawal/Tajawal-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/tajawal/Tajawal-Bold.ttf
+          weight: 700
 flutter_launcher_icons:
   android: true
   ios: true

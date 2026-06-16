@@ -110,8 +110,8 @@ class FitMateApp extends StatelessWidget {
         return MaterialApp.router(
           title: 'FitMate 360',
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
+          theme: AppTheme.lightTheme(isArabic: localeProvider.isArabic),
+          darkTheme: AppTheme.darkTheme(isArabic: localeProvider.isArabic),
           themeMode: themeProvider.themeMode,
           locale: localeProvider.locale,
           localizationsDelegates: const [
