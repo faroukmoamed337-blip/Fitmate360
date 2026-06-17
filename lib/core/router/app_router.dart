@@ -4,6 +4,9 @@ import '../constants/app_constants.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/forgot_password_screen.dart';
+import '../../features/auth/presentation/screens/otp_verification_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/workouts/presentation/pages/workouts_screen.dart';
 import '../../features/workouts/presentation/pages/workout_detail_page.dart';
@@ -38,6 +41,9 @@ class AppRouter {
         AppConstants.registerRoute,
         '/HealthTipsPage',
         AppConstants.onboardingRoute,
+        '/forgot-password',
+        '/verify-otp',
+        '/reset-password',
       ].contains(state.matchedLocation);
 
       if (isOnSplash) return null; // Let splash decide
@@ -68,6 +74,21 @@ class AppRouter {
       GoRoute(
         path: AppConstants.registerRoute,
         builder: (_, __) => const RegisterScreen(),
+      ),
+      GoRoute(
+        path: '/forgot-password',
+        builder: (_, __) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/verify-otp',
+        builder: (_, state) => OtpVerificationScreen(email: state.extra as String),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        builder: (_, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return ResetPasswordScreen(email: extra['email'] as String, otp: extra['otp'] as String);
+        },
       ),
 
       // ── Main app shell (with CustomBottomNavBar) ──────────────────────────

@@ -10,7 +10,7 @@ class ApiEndpoints {
   static const String logout         = 'auth/logout.php';        // POST
   static const String refreshToken   = 'auth/refresh.php';       // POST
   static const String sendOtp        = 'auth/otp/send.php';      // POST
-  static const String verifyOtp      = 'auth/otp/verify.php';    // POST
+  static const String verifyOtp      = 'auth/verify-otp.php';    // POST
   static const String forgotPassword = 'auth/forgot-password.php'; // POST
   static const String resetPassword  = 'auth/reset-password.php';  // POST
   static const String updateOnboarding = 'auth/update-onboarding.php'; // POST (OAuth users)

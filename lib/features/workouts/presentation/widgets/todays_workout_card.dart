@@ -38,7 +38,7 @@ class TodaysWorkoutCard extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
         child: Container(
-          height: workout.userProgramDayId != null ? 204 : 148,
+          height: workout.userProgramDayId != null ? 230 : 180,
           decoration: BoxDecoration(
             color: cardBgColor,
             borderRadius: BorderRadius.circular(22),
@@ -53,25 +53,16 @@ class TodaysWorkoutCard extends StatelessWidget {
           ),
           child: Stack(
             children: [
-              PositionedDirectional(
-                end: 0,
-                top: 0,
-                bottom: 0,
+              Positioned.fill(
                 child: ClipRRect(
-                  borderRadius: const BorderRadiusDirectional.only(
-                    topEnd: Radius.circular(21),
-                    bottomEnd: Radius.circular(21),
-                  ),
-                  child: SizedBox(
-                    width: 140,
-                    child: workout.imageUrl.isNotEmpty
-                        ? Image.network(
-                            workout.imageUrl,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => _fallbackImage(),
-                          )
-                        : _fallbackImage(),
-                  ),
+                  borderRadius: BorderRadius.circular(21),
+                  child: workout.imageUrl.isNotEmpty
+                      ? Image.network(
+                          workout.imageUrl,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => _fallbackImage(),
+                        )
+                      : _fallbackImage(),
                 ),
               ),
               Positioned.fill(
@@ -87,7 +78,12 @@ class TodaysWorkoutCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+                padding: EdgeInsetsDirectional.only(
+                  start: 20,
+                  end: workout.userProgramDayId == null ? 130 : 20,
+                  top: 22,
+                  bottom: 22,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -174,15 +170,6 @@ class TodaysWorkoutCard extends StatelessWidget {
                           context.tr('Mins'),
                           style: TextStyle(color: subtitleColor, fontSize: 10),
                         ),
-                        if (workout.userProgramDayId == null) ...[
-                          const SizedBox(width: 12),
-                          _ProgressRing(
-                            value: workout.completionPercentage / 100.0,
-                            label: '${workout.completionPercentage}%',
-                            size: 24,
-                            fontSize: 8,
-                          ),
-                        ]
                       ],
                     ),
                     if (workout.userProgramDayId != null) ...[
@@ -224,6 +211,20 @@ class TodaysWorkoutCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (workout.userProgramDayId == null)
+                PositionedDirectional(
+                  end: 24,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: _ProgressRing(
+                      value: workout.completionPercentage / 100.0,
+                      label: '${workout.completionPercentage}%',
+                      size: 90,
+                      fontSize: 20,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

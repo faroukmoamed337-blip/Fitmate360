@@ -12,30 +12,49 @@ class TokenService {
   );
 
   // ── Read ──────────────────────────────────────────────────────────────────────
-  Future<String?> getAccessToken() =>
-      _storage.read(key: AppConstants.accessTokenKey);
+  Future<String?> getAccessToken() async {
+    try {
+      return await _storage.read(key: AppConstants.accessTokenKey);
+    } catch (e) {
+      // Catch OperationError on Web
+      return null;
+    }
+  }
 
-  Future<String?> getRefreshToken() =>
-      _storage.read(key: AppConstants.refreshTokenKey);
+  Future<String?> getRefreshToken() async {
+    try {
+      return await _storage.read(key: AppConstants.refreshTokenKey);
+    } catch (e) {
+      return null;
+    }
+  }
 
   // ── Write ─────────────────────────────────────────────────────────────────────
   Future<void> saveTokens({
     required String accessToken,
     required String refreshToken,
   }) async {
-    await Future.wait([
-      _storage.write(key: AppConstants.accessTokenKey, value: accessToken),
-      _storage.write(key: AppConstants.refreshTokenKey, value: refreshToken),
-    ]);
+    try {
+      await Future.wait([
+        _storage.write(key: AppConstants.accessTokenKey, value: accessToken),
+        _storage.write(key: AppConstants.refreshTokenKey, value: refreshToken),
+      ]);
+    } catch (e) {
+      // Ignore on web if WebCrypto fails
+    }
   }
 
   // ── Delete ────────────────────────────────────────────────────────────────────
   Future<void> clearTokens() async {
-    await Future.wait([
-      _storage.delete(key: AppConstants.accessTokenKey),
-      _storage.delete(key: AppConstants.refreshTokenKey),
-      clearUserData(),
-    ]);
+    try {
+      await Future.wait([
+        _storage.delete(key: AppConstants.accessTokenKey),
+        _storage.delete(key: AppConstants.refreshTokenKey),
+        clearUserData(),
+      ]);
+    } catch (e) {
+      // Ignore
+    }
   }
 
   // ── User Data ─────────────────────────────────────────────────────────────────
@@ -45,35 +64,52 @@ class TokenService {
     String? phone,
     String? phoneCountryCode,
   }) async {
-    await Future.wait([
-      _storage.write(key: AppConstants.userFullnameKey, value: fullname),
-      _storage.write(key: AppConstants.userEmailKey, value: email),
-      if (phone != null) _storage.write(key: AppConstants.userPhoneKey, value: phone),
-      if (phoneCountryCode != null) _storage.write(key: AppConstants.userPhoneCountryCodeKey, value: phoneCountryCode),
-    ]);
+    try {
+      await Future.wait([
+        _storage.write(key: AppConstants.userFullnameKey, value: fullname),
+        _storage.write(key: AppConstants.userEmailKey, value: email),
+        if (phone != null) _storage.write(key: AppConstants.userPhoneKey, value: phone),
+        if (phoneCountryCode != null) _storage.write(key: AppConstants.userPhoneCountryCodeKey, value: phoneCountryCode),
+      ]);
+    } catch (e) {
+      // Ignore
+    }
   }
 
   Future<Map<String, String?>> getUserData() async {
-    final fullname = await _storage.read(key: AppConstants.userFullnameKey);
-    final email = await _storage.read(key: AppConstants.userEmailKey);
-    final phone = await _storage.read(key: AppConstants.userPhoneKey);
-    final phoneCountryCode = await _storage.read(key: AppConstants.userPhoneCountryCodeKey);
-    
-    return {
-      'fullname': fullname,
-      'email': email,
-      'phone': phone,
-      'phone_country_code': phoneCountryCode,
-    };
+    try {
+      final fullname = await _storage.read(key: AppConstants.userFullnameKey);
+      final email = await _storage.read(key: AppConstants.userEmailKey);
+      final phone = await _storage.read(key: AppConstants.userPhoneKey);
+      final phoneCountryCode = await _storage.read(key: AppConstants.userPhoneCountryCodeKey);
+      
+      return {
+        'fullname': fullname,
+        'email': email,
+        'phone': phone,
+        'phone_country_code': phoneCountryCode,
+      };
+    } catch (e) {
+      return {
+        'fullname': null,
+        'email': null,
+        'phone': null,
+        'phone_country_code': null,
+      };
+    }
   }
 
   Future<void> clearUserData() async {
-    await Future.wait([
-      _storage.delete(key: AppConstants.userFullnameKey),
-      _storage.delete(key: AppConstants.userEmailKey),
-      _storage.delete(key: AppConstants.userPhoneKey),
-      _storage.delete(key: AppConstants.userPhoneCountryCodeKey),
-    ]);
+    try {
+      await Future.wait([
+        _storage.delete(key: AppConstants.userFullnameKey),
+        _storage.delete(key: AppConstants.userEmailKey),
+        _storage.delete(key: AppConstants.userPhoneKey),
+        _storage.delete(key: AppConstants.userPhoneCountryCodeKey),
+      ]);
+    } catch (e) {
+      // Ignore
+    }
   }
 
   // ── Refresh ───────────────────────────────────────────────────────────────────

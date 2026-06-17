@@ -136,6 +136,24 @@ class AuthProvider extends ChangeNotifier {
     );
   }
 
+  Future<bool> forgotPassword(String email) async {
+    _setLoading();
+    final result = await _repository.forgotPassword(email);
+    return result.when(
+      success: (_) { _setStatus(AuthStatus.unauthenticated); return true; },
+      failure: (e) { _setError(e.toString()); return false; },
+    );
+  }
+
+  Future<bool> resetPassword({required String email, required String otp, required String newPassword}) async {
+    _setLoading();
+    final result = await _repository.resetPassword(email: email, token: otp, newPassword: newPassword);
+    return result.when(
+      success: (_) { _setStatus(AuthStatus.unauthenticated); return true; },
+      failure: (e) { _setError(e.toString()); return false; },
+    );
+  }
+
   // ── Utilities ──────────────────────────────────────────────────────────────
   void clearError() {
     _errorMessage = null;
@@ -155,34 +173,12 @@ class AuthProvider extends ChangeNotifier {
 },
 
       );
-      String _extractErrorMessage(dynamic e) {
-  try {
-    // لو جاي من DioException
-    if (e is Exception && e.toString().contains('DioException')) {
-      final response = (e as dynamic).response;
-      final data = response?.data;
-
-      if (data != null) {
-        if (data['message'] != null) {
-          return data['message'];
-        }
-
-        if (data['errors'] != null) {
-          final errors = data['errors'] as Map;
-          return errors.values.first.first.toString();
-        }
-      }
-    }
-
+  String _extractErrorMessage(dynamic e) {
     if (e is AppException) {
       return e.message;
     }
-
-    return "Something went wrong";
-  } catch (_) {
     return "Something went wrong";
   }
-}
 
   void _setLoading() {
     _errorMessage = null;

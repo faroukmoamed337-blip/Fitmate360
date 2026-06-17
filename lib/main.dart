@@ -26,8 +26,11 @@ import 'features/workouts/presentation/providers/workout_history_provider.dart';
 import 'shared/data/repositories/lookup_repository_impl.dart';
 import 'shared/presentation/providers/lookup_provider.dart';
 
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await dotenv.load(fileName: ".env");
 
   // ── 1. Locale (needed before Dio so the interceptor has a live getter) ────
   final localeProvider = LocaleProvider();

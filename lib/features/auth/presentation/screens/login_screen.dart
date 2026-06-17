@@ -201,7 +201,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () => context.push('/forgot-password'),
+                          child: Text(
+                            context.tr('Forgot Password?'),
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: themeProvider.isDarkMode
+                                  ? Colors.white70
+                                  : Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
                       CustomButton(
                         text: context.tr('login'),
                         isLoading: isLoading,

@@ -111,26 +111,16 @@ class _CurrentProgramCardState extends State<CurrentProgramCard> {
             ),
             child: Stack(
               children: [
-                // ── Right Image
-                PositionedDirectional(
-                  end: 0,
-                  top: 0,
-                  bottom: 0,
+                Positioned.fill(
                   child: ClipRRect(
-                    borderRadius: const BorderRadiusDirectional.only(
-                      topEnd: Radius.circular(21),
-                      bottomEnd: Radius.circular(21),
-                    ),
-                    child: SizedBox(
-                      width: 140,
-                      child: imageUrl.isNotEmpty
-                          ? Image.network(
-                              imageUrl,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => _fallbackImage(),
-                            )
-                          : _fallbackImage(),
-                    ),
+                    borderRadius: BorderRadius.circular(21),
+                    child: imageUrl.isNotEmpty
+                        ? Image.network(
+                            imageUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => _fallbackImage(),
+                          )
+                        : _fallbackImage(),
                   ),
                 ),
 

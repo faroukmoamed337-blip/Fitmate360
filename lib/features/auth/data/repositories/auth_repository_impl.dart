@@ -150,7 +150,9 @@ class AuthRepositoryImpl implements AuthRepository {
         ApiEndpoints.verifyOtp,
         data: {'email': email, 'otp': otp},
       );
-      return Success(response.data['verified'] as bool? ?? false);
+      final innerData = response.data['data'] as Map<String, dynamic>?;
+      final verified = innerData?['verified'] as bool? ?? false;
+      return Success(verified);
     } on DioException catch (e) {
       return Failure(_dioToApp(e));
     }
@@ -169,13 +171,14 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<void>> resetPassword({
+    required String email,
     required String token,
     required String newPassword,
   }) async {
     try {
       await _dio.post(
         ApiEndpoints.resetPassword,
-        data: {'token': token, 'password': newPassword},
+        data: {'email': email, 'otp': token, 'new_password': newPassword},
       );
       return const Success(null);
     } on DioException catch (e) {
@@ -331,8 +334,15 @@ class AuthRepositoryImpl implements AuthRepository {
 
   AppException _dioToApp(DioException e) {
     if (e.error is AppException) return e.error as AppException;
+    
+    String? serverMessage;
+    final data = e.response?.data;
+    if (data is Map) {
+      serverMessage = data['message'] as String?;
+    }
+    
     return AppException.server(
-      message: e.response?.data?['message'] as String? ?? e.message,
+      message: serverMessage ?? e.message,
       statusCode: e.response?.statusCode,
     );
   }

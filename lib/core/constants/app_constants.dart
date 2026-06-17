@@ -1,13 +1,15 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 /// App-wide constants. Keep all magic strings and numbers here.
 class AppConstants {
   AppConstants._();
 
   // ── App Info ────────────────────────────────────────────────────────────────
-  static const String appName = 'FitMate360';
+  static String get appName => dotenv.env['APP_NAME'] ?? 'FitMate360';
   static const String appVersion = '1.0.0';
 
   // ── API ─────────────────────────────────────────────────────────────────────
-  static const String baseUrl = 'https://maakpay.com/fitmate360-backend/api/v1/';
+  static String get baseUrl => dotenv.env['BASE_URL'] ?? 'https://maakpay.com/fitmate360-backend/api/v1/';
   static const Duration connectTimeout = Duration(seconds: 90);
   static const Duration receiveTimeout = Duration(seconds: 90);
 
