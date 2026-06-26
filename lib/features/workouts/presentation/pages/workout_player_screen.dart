@@ -122,6 +122,11 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen>
     }
 
     if (provider.hasError) {
+      if (provider.errorMessage == 'Workout has unfinished exercises' ||
+          provider.errorMessage == 'WORKOUT_EXERCISES_STILL_OPEN') {
+        return _UnfinishedWorkoutView(provider: provider);
+      }
+
       return _ErrorView(
         message: provider.errorMessage != null ? context.tr(provider.errorMessage!) : context.tr('Failed to start workout'),
         onRetry: () {
@@ -305,82 +310,84 @@ class _MediaPanel extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration:
           BoxDecoration(borderRadius: BorderRadius.circular(16)),
-      child: Stack(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // ── Media ──────────────────────────────────────────────────────────
-          SizedBox(
-            height: 250,
-            width: double.infinity,
-            child: videoCtrl != null
-                ? GestureDetector(
-                    onTap: () {
-                      if (videoCtrl!.value.isPlaying) {
-                        videoCtrl!.pause();
-                      } else {
-                        videoCtrl!.play();
-                      }
-                    },
-                    child: VideoPlayer(videoCtrl!),
-                  )
-                : exercise.imageUrl != null && exercise.imageUrl!.isNotEmpty
-                    ? Image.network(exercise.imageUrl!,
-                        height: 250,
-                        width: double.infinity,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _placeholder())
-                    : _placeholder(),
+          // ── Media + Play/Pause ──────────────────────────────────────────
+          Stack(
+            children: [
+              SizedBox(
+                height: 250,
+                width: double.infinity,
+                child: videoCtrl != null
+                    ? GestureDetector(
+                        onTap: () {
+                          if (videoCtrl!.value.isPlaying) {
+                            videoCtrl!.pause();
+                          } else {
+                            videoCtrl!.play();
+                          }
+                        },
+                        child: VideoPlayer(videoCtrl!),
+                      )
+                    : exercise.imageUrl != null && exercise.imageUrl!.isNotEmpty
+                        ? Image.network(exercise.imageUrl!,
+                            height: 250,
+                            width: double.infinity,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => _placeholder())
+                        : _placeholder(),
+              ),
+
+              // ── Play/Pause overlay ─────────────────────────────────────────────
+              if (videoCtrl != null)
+                Positioned.fill(
+                  child: ValueListenableBuilder<VideoPlayerValue>(
+                    valueListenable: videoCtrl!,
+                    builder: (_, val, __) => val.isPlaying
+                        ? const SizedBox.shrink()
+                        : const Center(
+                            child: Icon(Icons.play_circle_fill_rounded,
+                                color: Colors.white54, size: 56)),
+                  ),
+                ),
+            ],
           ),
 
-          // ── Play/Pause overlay ─────────────────────────────────────────────
-          if (videoCtrl != null)
-            ValueListenableBuilder<VideoPlayerValue>(
-              valueListenable: videoCtrl!,
-              builder: (_, val, __) => val.isPlaying
-                  ? const SizedBox.shrink()
-                  : const Center(
-                      child: Icon(Icons.play_circle_fill_rounded,
-                          color: Colors.white54, size: 56)),
-            ),
-
-          // ── Exercise info overlay ──────────────────────────────────────────
-          Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
-            child: Container(
-              color: _lime,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(exercise.title,
+          // ── Exercise info label (below video) ─────────────────────────────
+          Container(
+            color: _lime,
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(exercise.title,
+                        style: const TextStyle(
+                            color: Color(0xFF021426),
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold)),
+                    if (exercise.isTimerBased)
+                      Text('${exercise.plannedDurationSec ?? 0}s',
                           style: const TextStyle(
-                              color: Color(0xFF021426),
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold)),
-                      if (exercise.isTimerBased)
-                        Text('${exercise.plannedDurationSec ?? 0}s',
-                            style: const TextStyle(
-                                color: Color(0xFF021426), fontSize: 14))
-                      else
-                        Text('${exercise.plannedReps ?? 0}x',
-                            style: const TextStyle(
-                                color: Color(0xFF021426), fontSize: 14)),
-                    ],
-                  ),
-                  Text(
-                    '${context.tr('set')} ${exercise.currentSet}/${exercise.plannedSets}',
-                    style: const TextStyle(
-                        color: Color(0xFF021426),
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
+                              color: Color(0xFF021426), fontSize: 14))
+                    else
+                      Text('${exercise.plannedReps ?? 0}x',
+                          style: const TextStyle(
+                              color: Color(0xFF021426), fontSize: 14)),
+                  ],
+                ),
+                Text(
+                  '${context.tr('set')} ${exercise.currentSet}/${exercise.plannedSets}',
+                  style: const TextStyle(
+                      color: Color(0xFF021426),
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold),
+                ),
+              ],
             ),
           ),
         ],
@@ -746,3 +753,82 @@ class _ErrorView extends StatelessWidget {
     );
   }
 }
+
+// ── Unfinished Workout View ───────────────────────────────────────────────────
+
+class _UnfinishedWorkoutView extends StatelessWidget {
+  final WorkoutPlayerProvider provider;
+  const _UnfinishedWorkoutView({required this.provider});
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.info_outline_rounded,
+                color: Colors.white70, size: 64),
+            const SizedBox(height: 16),
+            Text(context.tr('Workout has unfinished exercises'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            Text(
+                context.tr(
+                    'You can finish the remaining exercises, force complete it now, or go back to home.'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white54, fontSize: 14)),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  provider.clearError();
+                },
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1BC7F2),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12))),
+                child: Text(context.tr('Resume Exercises'),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/home');
+                  }
+                },
+                style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Colors.white38),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12))),
+                child: Text(context.tr('Homepage'),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+

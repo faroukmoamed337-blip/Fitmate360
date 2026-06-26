@@ -69,7 +69,7 @@ class WorkoutsDataModel extends WorkoutsDataEntity {
 
 class CurrentProgramModel extends CurrentProgramEntity {
   const CurrentProgramModel({
-    required super.userProgramId,
+    super.userProgramId,
     required super.programId,
     required super.title,
     required super.description,
@@ -89,7 +89,7 @@ class CurrentProgramModel extends CurrentProgramEntity {
     final dayMap = _asMap(j['current_day']);
     final dayId = dayMap != null ? (_asNullableInt(dayMap['id']) ?? _asNullableInt(dayMap['user_program_day_id'])) : null;
     return CurrentProgramModel(
-      userProgramId: _asInt(j['user_program_id']),
+      userProgramId: _asNullableInt(j['user_program_id']),
       programId: _asInt(j['program_id']),
       title: j['title'] as String? ?? '',
       description: j['description'] as String? ?? '',

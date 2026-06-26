@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 import '../../domain/entities/workout_dashboard_entities.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../utils/workout_launcher.dart';
@@ -76,6 +77,14 @@ class _CurrentProgramCardState extends State<CurrentProgramCard> {
     final buttonTextColor = isDark ? Colors.white : theme.colorScheme.onPrimary;
 
     return GestureDetector(
+      onTap: () {
+        final p = widget.programs[_currentIndex];
+        if (p.userProgramId == null) {
+          context.push('/programs/${p.programId}');
+        } else if (p.userProgramDayId != null) {
+          WorkoutLauncher.launch(context, p.userProgramDayId!);
+        }
+      },
       onHorizontalDragEnd: (details) {
         if (widget.programs.length <= 1) return;
         if (details.primaryVelocity == null) return;
@@ -96,7 +105,7 @@ class _CurrentProgramCardState extends State<CurrentProgramCard> {
             sigmaY: 18,
           ),
           child: Container(
-            height: 192,
+            height: 220,
             decoration: BoxDecoration(
               color: cardBgColor,
               borderRadius: BorderRadius.circular(22),
@@ -147,7 +156,7 @@ class _CurrentProgramCardState extends State<CurrentProgramCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.tr('Current Programs'),
+                        widget.programs[_currentIndex].userProgramId == null ? context.tr('Recommended') : context.tr('Current Programs'),
                         style: TextStyle(
                           color: subtitleColor,
                           fontSize: 15,
@@ -157,6 +166,8 @@ class _CurrentProgramCardState extends State<CurrentProgramCard> {
                       const SizedBox(height: 10),
                       Text(
                         context.tr(title),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: titleColor,
                           fontSize: 30,
@@ -223,14 +234,18 @@ class _CurrentProgramCardState extends State<CurrentProgramCard> {
                         children: [
                           GestureDetector(
                             onTap: () {
-                              final program = widget.programs[_currentIndex];
-                              if (program.userProgramDayId != null) {
-                                WorkoutLauncher.launch(context, program.userProgramDayId!);
+                              final p = widget.programs[_currentIndex];
+                              if (p.userProgramId == null) {
+                                // Navigate to program details
+                                context.push('/programs/${p.programId}');
+                              } else if (p.userProgramDayId != null) {
+                                // Program is enrolled, continue day
+                                WorkoutLauncher.launch(context, p.userProgramDayId!);
                               }
                             },
                             child: Container(
                               height: 43,
-                              width: 100,
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
                               decoration: BoxDecoration(
                                 color: buttonBg,
                                 borderRadius: BorderRadius.circular(12),
@@ -241,21 +256,23 @@ class _CurrentProgramCardState extends State<CurrentProgramCard> {
                               ),
                               child: Center(
                                 child: Text(
-                                  context.tr('Continue'),
+                                  widget.programs[_currentIndex].userProgramId == null ? context.tr('Enroll') : context.tr('Continue'),
                                   style: TextStyle(
                                     color: buttonTextColor,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w500,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          _ProgressRing(
-                            value: progressPercentage / 100.0,
-                            label: '$progressPercentage%',
-                          ),
+                          if (widget.programs[_currentIndex].userProgramId != null) ...[
+                            const SizedBox(width: 15),
+                            _ProgressRing(
+                              value: progressPercentage / 100.0,
+                              label: '$progressPercentage%',
+                            ),
+                          ],
                         ],
                       ),
                     ],

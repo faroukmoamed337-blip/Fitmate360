@@ -429,6 +429,14 @@ class WorkoutPlayerProvider extends ChangeNotifier {
 
   // ── Pause / Resume ─────────────────────────────────────────────────────────
 
+  void clearError() {
+    if (_status == WorkoutPlayerStatus.error) {
+      _errorMessage = null;
+      _status = WorkoutPlayerStatus.active;
+      notifyListeners();
+    }
+  }
+
   void pauseWorkout() {
     if (_status != WorkoutPlayerStatus.active &&
         _status != WorkoutPlayerStatus.resting) return;

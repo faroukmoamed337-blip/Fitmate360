@@ -121,7 +121,9 @@ class _WorkoutProgramsScreenState extends State<WorkoutProgramsScreen> {
 
                   if (provider.hasError && provider.allPrograms.isEmpty) {
                     return _ErrorView(
-                      message: provider.errorMessage != null ? context.tr(provider.errorMessage!) : context.tr('Something went wrong'),
+                      message: provider.errorMessage != null
+                          ? context.tr(provider.errorMessage!)
+                          : context.tr('Something went wrong'),
                       onRetry: () => provider.loadPrograms(reset: true),
                     );
                   }
@@ -136,7 +138,7 @@ class _WorkoutProgramsScreenState extends State<WorkoutProgramsScreen> {
                       children: [
                         // Recommended Programs
                         if (provider.recommended.isNotEmpty) ...[
-                          _SectionTitle('Recommended Programs'),
+                          _SectionTitle('Recommended'),
                           const SizedBox(height: 12),
                           _TwoColumnGrid(
                             programs: provider.recommended,
@@ -159,7 +161,9 @@ class _WorkoutProgramsScreenState extends State<WorkoutProgramsScreen> {
 
                         // Categorised sections from API
                         for (final entry in provider.byCategory.entries) ...[
-                          _SectionTitle(context.read<LookupProvider>().getLabel('category', entry.key)),
+                          _SectionTitle(context
+                              .read<LookupProvider>()
+                              .getLabel('category', entry.key)),
                           const SizedBox(height: 12),
                           _TwoColumnGrid(
                             programs: entry.value,
@@ -182,8 +186,8 @@ class _WorkoutProgramsScreenState extends State<WorkoutProgramsScreen> {
                         if (provider.isLoadingMore)
                           const Padding(
                             padding: EdgeInsets.symmetric(vertical: 16),
-                            child:
-                                Center(child: CircularProgressIndicator(color: _cyan)),
+                            child: Center(
+                                child: CircularProgressIndicator(color: _cyan)),
                           ),
                       ],
                     ),
@@ -203,10 +207,11 @@ class _WorkoutProgramsScreenState extends State<WorkoutProgramsScreen> {
 
   String _humanizeCategory(String code) {
     return code
-        .split('_')
-        .map((w) => w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}')
-        .join(' ')
-        + ' Programs';
+            .split('_')
+            .map((w) =>
+                w.isEmpty ? '' : '${w[0].toUpperCase()}${w.substring(1)}')
+            .join(' ') +
+        ' Programs';
   }
 }
 
@@ -245,7 +250,8 @@ class _SearchBar extends StatelessWidget {
             valueListenable: controller,
             builder: (_, val, __) => val.text.isNotEmpty
                 ? IconButton(
-                    icon: const Icon(Icons.clear, color: Colors.white38, size: 18),
+                    icon: const Icon(Icons.clear,
+                        color: Colors.white38, size: 18),
                     onPressed: onClear,
                   )
                 : const SizedBox.shrink(),
@@ -385,8 +391,7 @@ class _ProgramCard extends StatelessWidget {
                         height: 25,
                         decoration: BoxDecoration(
                           color: const Color(0xFF7EDB83),
-                          borderRadius:
-                              BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
                           Icons.directions_run_rounded,
@@ -407,9 +412,7 @@ class _ProgramCard extends StatelessWidget {
                               program.imageUrl,
                               width: 130,
                               fit: BoxFit.contain,
-                              errorBuilder:
-                                  (_, __, ___) =>
-                                      _placeholderImage(),
+                              errorBuilder: (_, __, ___) => _placeholderImage(),
                             )
                           : _placeholderImage(),
                     ),
@@ -440,19 +443,15 @@ class _ProgramCard extends StatelessWidget {
                       children: [
                         Expanded(
                           child: _StatItem(
-                            icon:
-                                Icons.calendar_month_rounded,
-                            value:
-                                '${program.durationWeeks}',
+                            icon: Icons.calendar_month_rounded,
+                            value: '${program.durationWeeks}',
                             label: 'Weeks',
                           ),
                         ),
-
                         Expanded(
                           child: _StatItem(
                             icon: Icons.access_time_rounded,
-                            value:
-                                '${program.daysPerWeek}',
+                            value: '${program.daysPerWeek}',
                             label: 'Days',
                           ),
                         ),
@@ -466,18 +465,17 @@ class _ProgramCard extends StatelessWidget {
                         Expanded(
                           child: _StatItem(
                             icon: Icons.timer_outlined,
-                            value:
-                                '${program.durationMinutes}',
+                            value: '${program.durationMinutes}',
                             label: 'Mins',
                           ),
                         ),
-
                         Expanded(
                           child: _StatItem(
                             icon: Icons.speed_rounded,
                             value: program.difficultyLabel.isNotEmpty
                                 ? program.difficultyLabel
-                                : context.read<LookupProvider>().getLabel('difficulty', program.difficultyCode),
+                                : context.read<LookupProvider>().getLabel(
+                                    'difficulty', program.difficultyCode),
                             label: 'Difficulty',
                           ),
                         ),
@@ -495,19 +493,18 @@ class _ProgramCard extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _cyan,
                           elevation: 0,
-                          shape:
-                              RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
                         child: Text(
-                          context.tr('Preview'),
+                          context.tr(program.userProgramId == null
+                              ? 'Enroll'
+                              : 'Preview'),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 16,
-                            fontWeight:
-                                FontWeight.w600,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ),
@@ -557,12 +554,9 @@ class _StatItem extends StatelessWidget {
           color: _cyan,
           size: 16,
         ),
-
         const SizedBox(width: 6),
-
         Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               value,
@@ -572,7 +566,6 @@ class _StatItem extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             Text(
               context.tr(label),
               style: const TextStyle(
@@ -585,8 +578,6 @@ class _StatItem extends StatelessWidget {
       ],
     );
   }
-
-
 
   Widget _placeholder() => Container(
         height: 110,
@@ -655,7 +646,8 @@ class _ActiveProgramCard extends StatelessWidget {
                   children: [
                     Text(
                       context.tr('Current Programs'),
-                      style: const TextStyle(color: Colors.white54, fontSize: 11),
+                      style:
+                          const TextStyle(color: Colors.white54, fontSize: 11),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -672,7 +664,8 @@ class _ActiveProgramCard extends StatelessWidget {
                         const Icon(Icons.local_fire_department,
                             color: Colors.orange, size: 14),
                         const SizedBox(width: 4),
-                        Text('${program.estimatedCalories} ${context.tr('Kcal')}',
+                        Text(
+                            '${program.estimatedCalories} ${context.tr('Kcal')}',
                             style: const TextStyle(
                                 color: Colors.white70, fontSize: 11)),
                         const SizedBox(width: 10),
@@ -693,8 +686,7 @@ class _ActiveProgramCard extends StatelessWidget {
                           backgroundColor: _cyan,
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8)),
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 20),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                         ),
                         child: Text(context.tr('Continue'),
                             style: const TextStyle(

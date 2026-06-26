@@ -32,7 +32,7 @@ class WorkoutsDataEntity extends Equatable {
 }
 
 class CurrentProgramEntity extends Equatable {
-  final int userProgramId;
+  final int? userProgramId;
   final int programId;
   final String title;
   final String description;
@@ -48,7 +48,7 @@ class CurrentProgramEntity extends Equatable {
   final int? userProgramDayId;
 
   const CurrentProgramEntity({
-    required this.userProgramId,
+    this.userProgramId,
     required this.programId,
     required this.title,
     required this.description,
